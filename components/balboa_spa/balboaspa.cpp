@@ -86,6 +86,23 @@ namespace esphome
                 return;
             }
 
+            // The active temperature range narrows the window the spa accepts.
+            // Out of range commands are silently dropped by the mainboard, which
+            // leaves Home Assistant showing a setpoint the spa never took, so
+            // warn about it. The command is still sent: the exact window differs
+            // between models and we would rather be noisy than block a valid one.
+            {
+                const bool high = spaState.highrange;
+                const float range_min = high ? ESPHOME_BALBOASPA_HIGH_RANGE_MIN_C : ESPHOME_BALBOASPA_LOW_RANGE_MIN_C;
+                const float range_max = high ? ESPHOME_BALBOASPA_HIGH_RANGE_MAX_C : ESPHOME_BALBOASPA_LOW_RANGE_MAX_C;
+                if (target_temp < range_min || target_temp > range_max)
+                {
+                    ESP_LOGW(TAG, "set_temp(%.1f C): outside the %s range (%.1f-%.1f C). "
+                                  "The spa will likely ignore this - switch the temperature range first.",
+                             target_temp, high ? "high" : "low", range_min, range_max);
+                }
+            }
+
             if (spa_temp_scale == TEMP_SCALE::C)
             {
                 target_temperature = target_temp * 2.0f;
@@ -621,6 +638,7 @@ namespace esphome
             ESP_LOGD(TAG, "Spa/config/aux2: %d", spaConfig.aux2);
             ESP_LOGD(TAG, "Spa/config/temperature_scale: %d", spaConfig.temperature_scale);
             ESP_LOGD(TAG, "Spa/config/clock_mode: %d", spaConfig.clock_mode);
+            spaConfig.valid = 1;
             config_request_status = 2;
 
             if (spa_temp_scale == TEMP_SCALE::UNDEFINED)

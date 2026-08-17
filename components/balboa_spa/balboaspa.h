@@ -26,6 +26,14 @@ namespace esphome
     static const uint8_t ESPHOME_BALBOASPA_MIN_TEMPERATURE_F = 60;
     static const uint8_t ESPHOME_BALBOASPA_MAX_TEMPERATURE_F = 104;
 
+    // Balboa enforces a different setpoint window depending on the temperature
+    // range setting. Low range is 50-99 F, high range is 80-104 F; the values
+    // below are the Celsius equivalents.
+    static constexpr float ESPHOME_BALBOASPA_LOW_RANGE_MIN_C = 10.0f;
+    static constexpr float ESPHOME_BALBOASPA_LOW_RANGE_MAX_C = 37.0f;
+    static constexpr float ESPHOME_BALBOASPA_HIGH_RANGE_MIN_C = 26.5f;
+    static constexpr float ESPHOME_BALBOASPA_HIGH_RANGE_MAX_C = 40.0f;
+
     static const float ESPHOME_BALBOASPA_POLLING_INTERVAL = 50; // frequency to poll uart device
 
 #define STRON "ON"
