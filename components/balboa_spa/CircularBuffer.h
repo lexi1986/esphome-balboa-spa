@@ -74,7 +74,7 @@ namespace esphome
             {
                 if (this->backingQue.empty())
                 {
-                    ESP_LOGE(CIRCULAR_BUFFER_TAG, "last() called on empty buffer");
+                    ESP_LOGV(CIRCULAR_BUFFER_TAG, "last() called on empty buffer");
                     static const T empty_value{};
                     return empty_value;
                 }
@@ -85,7 +85,7 @@ namespace esphome
             {
                 if (this->backingQue.empty())
                 {
-                    ESP_LOGE(CIRCULAR_BUFFER_TAG, "first() called on empty buffer");
+                    ESP_LOGV(CIRCULAR_BUFFER_TAG, "first() called on empty buffer");
                     static const T empty_value{};
                     return empty_value;
                 }
@@ -116,7 +116,7 @@ namespace esphome
             {
                 if (this->backingQue.empty())
                 {
-                    ESP_LOGE(CIRCULAR_BUFFER_TAG, "pop() called on empty buffer");
+                    ESP_LOGV(CIRCULAR_BUFFER_TAG, "pop() called on empty buffer");
                     return T();
                 }
                 T val = backingQue.back();
