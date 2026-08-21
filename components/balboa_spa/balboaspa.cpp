@@ -33,6 +33,35 @@ namespace esphome
                 status_clear_error();
             }
 
+            // Config request timeout guard.
+            //
+            // Same failure mode as the fault log below: the spa does not always
+            // answer the first request, and without a retry the status sits at 1
+            // forever, so the hardware configuration is never reported.
+            if (config_request_status == 1)
+            {
+                config_response_timer++;
+                if (config_response_timer >= 200) // 200 * 50ms = 10 seconds
+                {
+                    config_response_timer = 0;
+                    if (config_retries < 3)
+                    {
+                        config_retries++;
+                        config_request_status = 0; // ask again
+                        ESP_LOGW(TAG, "Spa/config/status: no response, retry %d/3", config_retries);
+                    }
+                    else
+                    {
+                        config_request_status = 3; // give up, unblock the chain
+                        ESP_LOGW(TAG, "Spa/config/status: %s", "no response after 3 retries, giving up");
+                    }
+                }
+            }
+            else
+            {
+                config_response_timer = 0;
+            }
+
             // Fault log timeout guard.
             //
             // The request chain below only asks for the filter settings once the
@@ -684,6 +713,8 @@ namespace esphome
             ESP_LOGD(TAG, "Spa/config/clock_mode: %d", spaConfig.clock_mode);
             spaConfig.valid = 1;
             config_request_status = 2;
+            config_retries = 0;
+            config_response_timer = 0;
 
             if (spa_temp_scale == TEMP_SCALE::UNDEFINED)
             {
